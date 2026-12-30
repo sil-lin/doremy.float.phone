@@ -26,6 +26,8 @@ const nextConfig = {
     // 限制构建期并发,避免部署机器上 next build 因并行 worker 过多被 OOM 杀掉(SIGKILL/137)
     cpus: 1,
     staticGenerationMaxConcurrency: 1,
+    // 关闭 webpack 构建 worker,让编译保持在单进程内完成,降低构建期峰值内存
+    webpackBuildWorker: false,
   },
   outputFileTracingRoot: projectRoot,
   distDir: resolveDistDir(),
@@ -39,6 +41,10 @@ const nextConfig = {
   },
   outputFileTracingIncludes: {
     "/api/**": ["./data/**"],
+  },
+  // 这些大体积静态资源(89MB glTF 模型、56MB 字体)无需进入构建 trace 图
+  outputFileTracingExcludes: {
+    "*": ["./public/models/**", "./public/fonts/**"],
   },
   webpack: (config, { isServer, webpack }) => {
     if (!isServer) {
