@@ -22,6 +22,11 @@ function resolveDistDir() {
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   typedRoutes: true,
+  experimental: {
+    // 限制构建期并发,避免部署机器上 next build 因并行 worker 过多被 OOM 杀掉(SIGKILL/137)
+    cpus: 1,
+    staticGenerationMaxConcurrency: 1,
+  },
   outputFileTracingRoot: projectRoot,
   distDir: resolveDistDir(),
   eslint: {
